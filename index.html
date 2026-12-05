@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle of the Preservers: Fix-it Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, clear lab coach for 10-year-olds; feedback, never a test.
+   IDEA: a science lab notebook beside a rack of test tubes holding cucumber slices.
+   PICTURE: the six-tube rack in the hero; a live cucumber slice that spoils day by day in Station 2.
+   COLOUR and TYPE: cucumber-skin green ground, cucumber-flesh pale support, tomato red accent for spoilage; Lexend titles, Atkinson Hyperlegible body.
+   LAYOUT: hero with route map, then four stations as full-width bands, each I do / we do / you do. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf6,#121a14);--ink:light-dark(#18261b,#e8efe3);--soft:light-dark(#4b5d4f,#a9b8ab);--deep:light-dark(#1f4d2b,#16331d);--flesh:light-dark(#eef3d6,#1c2a1f);--card:light-dark(#ffffff,#18231b);--line:light-dark(#d5dec9,#2d3d31);--red:light-dark(#d2452f,#ff7a63);--ok:light-dark(#1d7a3e,#6fd48f);--warn:light-dark(#9a6a00,#f0c35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px;margin-top:1.4em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--deep);background:var(--deep);color:#fff;cursor:pointer;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=text],textarea{min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fb{margin-top:10px;padding:10px 14px;border-radius:10px;display:none}.fb.show{display:block}
+.fb.good{background:light-dark(#e3f4e8,#173322);border-left:5px solid var(--ok)}.fb.bad{background:light-dark(#fde9e5,#3a1d18);border-left:5px solid var(--red)}.fb.mid{background:light-dark(#fff4d6,#352b12);border-left:5px solid var(--warn)}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--flesh);color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#f4f8ea}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px)}.hero p{color:#d7e5cf;max-width:60ch}
+.hero .q{background:#f4f8ea;color:#1f4d2b;border-radius:14px;padding:14px 18px;font-family:Lexend,system-ui,sans-serif;font-weight:700;font-size:19px;margin:16px 0}
+.route{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.route a{flex:1 1 150px;text-decoration:none;color:#f4f8ea;border:1.5px solid #6c9a6f;border-radius:12px;padding:10px 12px;min-height:44px}
+.route a b{display:block;font-family:Lexend,system-ui,sans-serif}.route a span{font-size:14px;color:#cfe0c8}
+.route a.done{background:#2f6b34;border-color:#a8d38f}
+.rack svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <span class="tag" style="background:#e5533d;color:#fff;border:0">Feedback &amp; fix-it course · not a test</span>
+   <h1>Battle of the Preservers: let’s fix it together</h1>
+   <p>You planned a fair test to help the fruit market keep cucumber slices fresh. This course goes back over the three things that tripped people up, with practice and instant feedback at every step.</p>
+   <div class="q">Does the type of preservative affect when spoilage begins?</div>
+   <nav class="route" aria-label="Course stations">
+    <a href="#s1" data-st="s1"><b>1 · Variables</b><span>IV, DV and how to find controlled variables</span></a>
+    <a href="#s2" data-st="s2"><b>2 · Observing</b><span>What spoilage looks like and how to record it</span></a>
+    <a href="#s3" data-st="s3"><b>3 · Analysing</b><span>Compare preservatives and explain the pattern</span></a>
+    <a href="#s4" data-st="s4"><b>Exit check</b><span>See what you’ve fixed</span></a>
+   </nav>
+  </div>
+  <div class="rack" id="rack" aria-label="Six stoppered test tubes, each holding a cucumber slice in a different preservative"></div>
+ </div>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.tlag{font-family:Lexend,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--red);display:block;margin-top:28px}
+.decoder{font-family:Lexend,system-ui,sans-serif;font-size:clamp(19px,2.6vw,26px);line-height:1.9;font-weight:700}
+.decoder .iv{background:#ffd9a8;color:#5a2d00;border-radius:6px;padding:2px 8px}
+.decoder .dv{background:#bfe6ff;color:#00304f;border-radius:6px;padding:2px 8px}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cs div{background:var(--flesh);border-radius:12px;padding:12px 14px}.cs b{font-family:Lexend,system-ui,sans-serif;color:var(--deep)}
+:root[data-theme=dark] .cs b{color:#a8d38f}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.sort label{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.sort label.r{border-color:var(--ok)}.sort label.w{border-color:var(--red)}
+.sort .why{font-size:14px;color:var(--soft);display:none;margin-top:6px}.sort label.w .why,.sort label.r .why{display:block}
+.sheet li{list-style:none;margin:8px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.sheet li .txt{flex:1 1 220px;padding-top:9px}.sheet li button{min-height:40px;padding:4px 12px}
+.sheet li .fixnote{flex-basis:100%;font-size:15px;color:var(--soft);display:none}
+.sheet.reveal .fixnote{display:block}
+.sel{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+</style>
+<section class="band" id="s1">
+ <div class="wrap">
+  <span class="tag">Station 1 · Learning outcome</span>
+  <h2>Find the variables straight from the question</h2>
+  <p><b>I can</b> name the independent and dependent variables in a testable question, and <b>I can</b> work out the controlled variables by asking what else could change the result.</p>
+
+  <span class="tlag">Do now</span>
+  <div class="card">Read this answer from a planning sheet. What’s wrong with it? <i>“Independent variable: cucumber. Dependent variable: vinegar.”</i>
+   <details><summary style="cursor:pointer;font-weight:700;min-height:44px;padding-top:10px">Show the feedback</summary><p>The cucumber is the thing we test <i>on</i>, so it stays the same. Vinegar is just <b>one type</b> of preservative, so it belongs with the independent variable. The dependent variable is what we <b>observe</b>: the day spoilage begins.</p></details></div>
+
+  <span class="tlag">I do · decode the question</span>
+  <div class="card">
+   <p class="decoder">Does <span class="iv">the type of preservative</span> affect <span class="dv">when spoilage begins</span>?</p>
+   <div class="two">
+    <div><b style="color:#c06a00">Independent variable (IV)</b> — the ONE thing we change on purpose: <b>type of preservative</b> (water, sugar solution, brine, vinegar, oil, air-tight). It comes <i>before</i> the word “affect”.</div>
+    <div><b style="color:#0b6aa8">Dependent variable (DV)</b> — what we observe to see if the change worked: <b>the day spoilage begins</b> (Day 1, Day 2…). It comes <i>after</i> the word “affect”.</div>
+   </div>
+   <p style="margin-top:14px">Now turn it into the check-sentence: <b>Does a change in the IV make the DV increase or decrease?</b><br>→ “Does changing <span class="tag">the type of preservative</span> make the number of days before spoilage begins <span class="tag">increase</span> (stays fresh longer) or <span class="tag">decrease</span> (spoils sooner)?”</p>
+  </div>
+
+  <h3>The controlled-variable hunt</h3>
+  <p>Controlled variables are not hidden in the question; you <b>find</b> them with one question: <b>“What else could make spoilage begin sooner or later?”</b> Every answer is something you must keep the same. Use the <b>5 C’s</b> so you don’t miss any.</p>
+  <div class="cs">
+   <div><b>Cucumber</b><br>same type, freshness and slice thickness</div>
+   <div><b>Coating</b><br>same amount of preservative liquid; same time soaked</div>
+   <div><b>Container</b><br>same size test tube, all stoppered the same way</div>
+   <div><b>Conditions</b><br>same place, temperature and light</div>
+   <div><b>Checking</b><br>observe at the same time each day, with the same checklist</div>
+  </div>
+  <p><b>Write it properly:</b> “the same <i>[what]</i> of <i>[which thing]</i>”, e.g. “the same <u>thickness</u> of cucumber slice”. Writing only “cucumber” is too vague: a scientist can’t tell what to keep the same.</p>
+  <p><b>Watch out:</b> the plain-water tube is the <b>control set-up</b> (the one we compare against). It is <i>not</i> a controlled variable.</p>
+
+  <span class="tlag">We do · sort the cards</span>
+  <div class="card"><p>Choose where each card belongs, then press <b>Check</b>.</p>
+   <div class="sort" id="sort"></div>
+   <p style="margin-top:12px"><button id="sortCheck">Check my sorting</button> <button class="ghost" id="sortReset">Try again</button></p>
+   <div class="fb" id="sortFb"></div></div>
+
+  <span class="tlag">You do · mark Amira’s planning sheet</span>
+  <div class="card"><p>Tap <b>✓</b> or <b>✗</b> for each line. Then press <b>Show the fixes</b>.</p>
+   <ul class="sheet" id="sheet" style="padding:0"></ul>
+   <button id="sheetCheck">Show the fixes</button>
+   <div class="fb" id="sheetFb"></div></div>
+
+  <span class="tlag">You do · run the hunt yourself</span>
+  <div class="card"><label for="cvIn"><b>List as many controlled variables as you can</b> (one per line, using “the same … of …”).</label>
+   <textarea id="cvIn" rows="5" style="margin-top:8px" placeholder="the same thickness of cucumber slice"></textarea>
+   <p><button id="cvCheck">Compare with the 5 C’s</button></p>
+   <div class="fb" id="cvFb"></div></div>
+ </div>
+</section>
+
+<style>
+#s2{background:var(--flesh)}
+.scale td:first-child{font-weight:700;white-space:nowrap}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.slices{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-weight:700}
+.slices svg{width:100%;max-width:240px;height:auto}
+.rate{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin:6px 0}
+.rate button{min-height:44px;padding:4px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.rate button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:44px;padding:6px 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.pair{grid-template-columns:1fr}}
+.pair button{text-align:left;font-weight:400;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:12px;height:100%}
+.nbpage{background:light-dark(#fffef6,#1a2319);border:1.5px dashed var(--line);border-radius:12px;padding:14px 18px;background-image:repeating-linear-gradient(transparent 0 31px,light-dark(#dbe6f3,#26332a) 31px 32px);line-height:32px}
+.nbpage p{margin:0 0 4px}
+.qq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.qq span{flex:1 1 260px}.qq button{min-height:44px;padding:4px 14px}
+.qq .r{background:var(--ok);border-color:var(--ok);color:#fff}.qq .w{background:var(--red);border-color:var(--red);color:#fff}
+#nbList label{display:flex;gap:10px;align-items:center;min-height:44px}#nbList input{width:22px;height:22px;flex:none}
+</style>
+<section class="band" id="s2">
+ <div class="wrap">
+  <span class="tag">Station 2 · Learning outcome</span>
+  <h2>Record spoilage like a scientist</h2>
+  <p><b>I can</b> write clear qualitative observations in my notebook, describe what spoilage looks like, score it in four elements, and decide on which day spoilage began.</p>
+
+  <span class="tlag">To know · what is spoilage?</span>
+  <div class="card"><p><b>Spoilage</b> is when food changes so much, because of microbes (bacteria and mould) growing on it, that it is no longer good to eat. We can’t see microbes, so we look for the <b>signs</b> they leave. Every day, compare each slice with how it looked on <b>Day 0</b> and score four elements.</p>
+   <div class="scroll"><table class="stack scale">
+    <thead><tr><th>Element</th><th>0 · no change</th><th>1 · slight</th><th>2 · clear</th><th>3 · big</th></tr></thead>
+    <tbody>
+     <tr><td>Colour</td><td>bright pale green, dark green rind</td><td>a little dull or yellow at the edge</td><td>yellow-brown patches</td><td>brown all over</td></tr>
+     <tr><td>Texture</td><td>firm, crisp, holds its shape</td><td>slightly bendy</td><td>soft, wet or slimy surface</td><td>mushy, falling apart</td></tr>
+     <tr><td>Size</td><td>same as Day 0 (measure in mm)</td><td>a little smaller or wrinkled</td><td>clearly shrunk</td><td>shrivelled</td></tr>
+     <tr><td>Mould (extra growth)</td><td>none</td><td>1–3 tiny fuzzy spots</td><td>several spots</td><td>fuzzy patches spreading</td></tr>
+    </tbody></table></div>
+   <p style="margin-top:12px"><b>Our rule: spoilage begins</b> on the first day you see a <b>clear change (2) in colour or texture, or ANY mould</b>.</p>
+   <p><b>Size is a clue, not proof.</b> Brine and sugar pull water out of the slice, so it shrinks even while it stays fresh. Record the size, then check it against the other signs.</p>
+   <p style="font-size:15px;color:var(--soft)">Safety: keep the tubes stoppered. Never open, touch or sniff a slice with mould; observe through the glass and take photos.</p></div>
+
+  <span class="tlag">Notebook notes · how to observe in words</span>
+  <div class="card nb">
+   <p><b>Qualitative observations</b> describe what you notice <b>in words</b>: colour, texture, shape, what is growing. <b>Quantitative observations</b> use <b>numbers</b> and units, like “28 mm across”. Most signs of spoilage are qualitative, so the words you choose matter.</p>
+   <div class="two">
+    <div>
+     <h3 style="margin-top:0">The 4-step observing routine</h3>
+     <ol style="padding-left:1.3em;margin:0">
+      <li><b>Look closely</b> through the glass for a full minute. Use a hand lens if you have one.</li>
+      <li><b>Compare</b> with your Day 0 notes or photo: what is different?</li>
+      <li><b>Describe</b> each element with exact describing words from the word bank, not “bad” or “gross”.</li>
+      <li><b>Record</b> it straight away with the day, the time and the tube label.</li>
+     </ol>
+    </div>
+    <div>
+     <h3 style="margin-top:0">Word bank</h3>
+     <p style="margin:0"><b>Colour:</b> pale green, bright, dull, faded, yellowish, brown patches, dark edges, see-through<br>
+     <b>Texture:</b> firm, crisp, stiff, bendy, soft, wrinkled, wet, slimy, mushy, falling apart<br>
+     <b>Size and shape:</b> same size, shrunk, curled edges, flattened, swollen<br>
+     <b>Mould:</b> none, tiny dots, fuzzy, furry, white, grey, green, spreading, in one patch<br>
+     <b>Liquid:</b> clear, cloudy, bubbles, bits floating</p>
+    </div>
+   </div>
+   <h3>Copy this page into your science notebook</h3>
+   <div class="nbpage">
+    <p><b>Title:</b> How scientists observe spoilage &nbsp;·&nbsp; <b>Date:</b> ________</p>
+    <p><b>1. Qualitative means</b> ______________________ (example: ______________________)</p>
+    <p><b>2. Quantitative means</b> ______________________ (example: ______________________)</p>
+    <p><b>3. My 4-step routine:</b> L________ · C________ · D________ · R________</p>
+    <p><b>4. Signs that spoilage has begun:</b> ______________________________________</p>
+    <p><b>5. Why size alone is not proof:</b> ______________________________________</p>
+    <p><b>6. My practice observation</b> (use the bench below or a real tube):<br>
+    Day __ · Tube: ________ · Colour: ________ · Texture: ________ · Size: ___ mm · Mould: ________<br>
+    Compared with Day 0, I notice ______________________. Spoilage has / has not begun because ______________________.</p>
+    <p><b>7. Sketch:</b> draw the slice and label the changes.</p>
+   </div>
+   <p style="margin-top:12px"><b>Sentence starters:</b> “I observe…” · “Compared with Day 0, the slice is now…” · “The colour has changed from … to …” · “There is no sign of … yet.” · “I can see … on the surface.”</p>
+   <h3>Quick check: words or numbers?</h3>
+   <div id="qq"></div>
+   <h3>Notebook checklist</h3>
+   <div id="nbList"></div>
+   <div class="fb" id="nbFb"></div>
+  </div>
+
+  <span class="tlag">I do · a model entry</span>
+  <div class="card"><div class="scroll"><table class="stack">
+   <thead><tr><th>Day</th><th>Preservative</th><th>Colour</th><th>Texture</th><th>Size</th><th>Mould</th><th>Spoilage begun?</th></tr></thead>
+   <tbody>
+    <tr><td>Day 0</td><td>Water</td><td>0 – bright pale green</td><td>0 – firm and crisp</td><td>0 – 30 mm across</td><td>0 – none</td><td>No</td></tr>
+    <tr><td>Day 2</td><td>Water</td><td>1 – dull at edges</td><td>2 – soft, slimy surface</td><td>0 – 30 mm</td><td>0 – none</td><td><b>Yes – Day 2</b> (texture 2)</td></tr>
+   </tbody></table></div>
+   <p>Notice: each box has a <b>score</b> and <b>describing words</b>, size is a <b>measurement</b>, and the last column gives the <b>reason</b>.</p></div>
+
+  <span class="tlag">We do · the virtual observation bench</span>
+  <div class="card lab">
+   <div>
+    <div class="chips" id="prepChips" role="group" aria-label="Choose a test tube"></div>
+    <label for="day"><b>Day <span id="dayLbl">3</span></b> of 7</label>
+    <input type="range" id="day" min="1" max="7" value="3" style="width:100%;min-height:44px">
+    <div class="slices"><div>Day 0<div id="slice0"></div></div><div>Today<div id="sliceN"></div></div></div>
+    <p class="tag" id="sliceNote" style="font-weight:400"></p>
+   </div>
+   <div>
+    <p>Score today’s slice against Day 0.</p>
+    <div id="rateBox"></div>
+    <p style="margin-top:8px"><b>Has spoilage begun?</b></p>
+    <div class="chips"><button class="ghost" data-sp="1">Yes</button><button class="ghost" data-sp="0">No</button></div>
+    <button id="obsCheck">Check my observation</button>
+    <div class="fb" id="obsFb"></div>
+   </div>
+  </div>
+
+  <span class="tlag">You do · which entry is stronger?</span>
+  <div class="card" id="pairs"></div>
+
+  <span class="tlag">You do · upgrade a weak entry</span>
+  <div class="card"><p>Weak entry: <i>“Day 4, sugar. It looks bad.”</i> Rewrite it so another scientist knows exactly what you saw.</p>
+   <textarea id="upIn" rows="3"></textarea><p><button id="upCheck">Check my upgrade</button></p><div class="fb" id="upFb"></div></div>
+ </div>
+</section>
+
+<style>
+.bars .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0}
+.bars .track{background:var(--flesh);border-radius:8px;height:30px;position:relative}
+.bars .fill{background:var(--deep);height:100%;border-radius:8px}
+:root[data-theme=dark] .bars .fill{background:#6fae6a}
+.bars .val{text-align:right;font-weight:700;white-space:nowrap}
+#data td.cell{cursor:pointer;text-align:right}#data td.cell:hover{background:var(--flesh)}
+#data td.hit{background:var(--red);color:#fff}
+.rank{display:grid;gap:8px;max-width:520px}.rank label{display:grid;grid-template-columns:2.5em 1fr;align-items:center;gap:8px}
+.mc button{display:block;width:100%;text-align:left;margin:8px 0;font-weight:400;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.mc button.right{border-color:var(--ok);background:light-dark(#e3f4e8,#173322)}.mc button.wrong{border-color:var(--red)}
+</style>
+<section class="band" id="s3">
+ <div class="wrap">
+  <span class="tag">Station 3 · Learning outcome</span>
+  <h2>Compare the preservatives and explain the pattern</h2>
+  <p><b>I can</b> compare results from different set-ups, spot an odd result, describe a pattern using numbers, and write a conclusion that answers the question.</p>
+
+  <span class="tlag">To know · the analysing ladder</span>
+  <div class="card"><ol style="margin:0;padding-left:1.3em">
+   <li><b>Read</b> the table: which day did spoilage begin for each preservative?</li>
+   <li><b>Check</b> for odd results (anomalies) that don’t fit the other groups.</li>
+   <li><b>Compare</b>: order the preservatives from longest-fresh to quickest-spoiled.</li>
+   <li><b>Pattern</b>: describe it with numbers (“Vinegar … Day 7, but water … Day 2”).</li>
+   <li><b>Explain</b> why, using science words (acid, salt, air, microbes).</li>
+   <li><b>Conclude</b>: answer the question and say whether your hypothesis was supported.</li>
+  </ol></div>
+
+  <span class="tlag">I do · the class results</span>
+  <div class="card"><p style="font-size:15px;color:var(--soft);margin-top:0">Sample class data (4 groups, observed for 7 days). “Still fresh” means no spoilage by Day 7.</p>
+   <div class="scroll"><table id="data"><thead><tr><th>Preservative</th><th style="text-align:right">Group 1</th><th style="text-align:right">Group 2</th><th style="text-align:right">Group 3</th><th style="text-align:right">Group 4</th><th style="text-align:right">Most groups</th></tr></thead><tbody></tbody></table></div>
+   <p>We use the result that <b>most groups</b> got, because one group’s result could be an accident. Here it is as a chart:</p>
+   <div class="bars" id="bars" aria-label="Bar chart of the day spoilage began for each preservative"></div></div>
+
+  <span class="tlag">We do · find the odd one out</span>
+  <div class="card"><p>Tap the result that doesn’t fit the pattern.</p><div class="fb" id="anomFb"></div></div>
+
+  <span class="tlag">We do · rank the preservatives</span>
+  <div class="card"><p>Put them in order, from <b>stayed fresh longest (1)</b> to <b>spoiled quickest (6)</b>.</p><div class="rank" id="rank"></div>
+   <p><button id="rankCheck">Check my order</button></p><div class="fb" id="rankFb"></div></div>
+
+  <span class="tlag">We do · why did it happen?</span>
+  <div class="card"><p>Match each preservative to the reason.</p><div class="rank" id="why"></div>
+   <p><button id="whyCheck">Check my reasons</button></p><div class="fb" id="whyFb"></div></div>
+
+  <span class="tlag">You do · write the pattern</span>
+  <div class="card"><p>Fill the frame using numbers from the table.</p>
+   <p>Spoilage began latest in <select id="p1" style="width:auto"></select>, which was still fresh on Day <input id="p2" type="text" inputmode="numeric" style="width:5em">, but it began earliest in the air-tight tube, on Day <input id="p3" type="text" inputmode="numeric" style="width:5em">. Plain water (our control) spoiled on Day <input id="p4" type="text" inputmode="numeric" style="width:5em">.</p>
+   <button id="patCheck">Check my pattern</button><div class="fb" id="patFb"></div></div>
+
+  <span class="tlag">You do · pick the strongest conclusion</span>
+  <div class="card mc" id="concl"></div>
+
+  <span class="tlag">You do · was the hypothesis supported?</span>
+  <div class="card mc" id="hyp"><p><i>Hypothesis: “If cucumbers are placed in vinegar or brine, then spoilage will begin later than with the other preservatives.”</i></p></div>
+ </div>
+</section>
+
+<style>
+#s4{background:var(--deep);color:#f4f8ea}#s4 .card{color:var(--ink)}
+.meter{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0}
+.meter .track{background:var(--flesh);height:18px;border-radius:9px;overflow:hidden}.meter .fill{height:100%;background:var(--ok)}
+</style>
+<section class="band" id="s4">
+ <div class="wrap">
+  <span class="tag">Exit check · feedback only</span>
+  <h2>What have you fixed?</h2>
+  <p>Seven quick questions. You’ll see which outcome each one checks and where to go back if you need more practice.</p>
+  <div id="exit"></div>
+  <button id="exitCheck" style="background:#e5533d;border-color:#e5533d">Show my feedback</button>
+  <div class="card" id="exitRes" style="display:none"></div>
+  <details class="card"><summary style="cursor:pointer;font-weight:700;min-height:44px;padding-top:10px">Teacher notes</summary>
+   <p><b>Common AOL errors this course targets:</b> naming the cucumber as the IV; naming one preservative (e.g. vinegar) or “mould” as the DV; listing “water” as a controlled variable (it is the control set-up); vague controlled variables (“cucumber”, “same amount”); treating shrinking in brine as spoilage; conclusions that restate the results without answering the question or using numbers.</p>
+   <p><b>Suggested grouping:</b> students who scored 0–1 on an outcome redo that station’s We do with you; 2 on an outcome go straight to You do; all correct take the Push task: “Plan how you would change the investigation to find out whether <i>stronger</i> sugar solution works better.”</p>
+   <p>The class results and observation bench use sample data written to match the expected findings on the AOL answer slides. Swap in your class’s real days if you prefer.</p>
+   <p><button class="ghost" id="resetAll" style="color:inherit">Clear saved progress on this device</button></p>
+  </details>
+ </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return JSON.parse(localStorage.getItem('bop_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('bop_'+k,JSON.stringify(v))}catch(e){}}};
+const fb=(el,cls,html)=>{el.className='fb show '+cls;el.innerHTML=html};
+const done=st=>{const d=store.get('done')||{};d[st]=1;store.set('done',d);paintRoute()};
+const paintRoute=()=>{const d=store.get('done')||{};$$('.route a').forEach(a=>a.classList.toggle('done',!!d[a.dataset.st]))};paintRoute();
+
+/* ---------- hero rack ---------- */
+const tubes=[['Water','#cfe8f5'],['Sugar','#f3e6b8'],['Brine','#dfeaee'],['Vinegar','#f0dc9c'],['Oil','#e7c64f'],['Air-tight','none']];
+$('#rack').innerHTML=`<svg viewBox="0 0 720 360" role="img"><title>Test tube rack with six preservatives</title>
+<rect x="20" y="250" width="680" height="26" rx="6" fill="#c9a66b"/><rect x="20" y="272" width="680" height="10" fill="#8f6f3e"/>
+<rect x="40" y="282" width="20" height="50" fill="#8f6f3e"/><rect x="660" y="282" width="20" height="50" fill="#8f6f3e"/>
+${tubes.map((t,i)=>{const x=70+i*108;return `<g>
+<rect x="${x}" y="40" width="64" height="16" rx="4" fill="#5b3a29"/>
+<path d="M${x+4} 56 V270 a28 28 0 0 0 56 0 V56 Z" fill="rgba(255,255,255,.18)" stroke="#e9f2e4" stroke-width="3"/>
+${t[1]!=='none'?`<path d="M${x+6} 150 V270 a26 26 0 0 0 52 0 V150 Z" fill="${t[1]}" opacity=".9"/>`:''}
+<ellipse cx="${x+32}" cy="230" rx="22" ry="8" fill="#2f6b34"/><ellipse cx="${x+32}" cy="228" rx="18" ry="6" fill="#e3eebc"/>
+<rect x="${x+12}" y="70" width="6" height="170" rx="3" fill="#fff" opacity=".35"/>
+<text x="${x+32}" y="350" text-anchor="middle" fill="#f4f8ea" font-family="Lexend" font-size="17" font-weight="700">${t[0]}</text></g>`}).join('')}</svg>`;
+
+/* ---------- Station 1: sort ---------- */
+const opts=['IV','DV','Controlled variable','Control set-up','Too vague'];
+const cards=[
+ ['Type of preservative','IV','This is the one thing we change on purpose.'],
+ ['The day spoilage begins','DV','This is what we observe and record each day.'],
+ ['Thickness of each cucumber slice','Controlled variable','A thicker slice could spoil later, so keep it the same.'],
+ ['Amount of liquid in each tube','Controlled variable','More liquid could protect the slice better, so keep it the same.'],
+ ['The tube with plain water','Control set-up','It is the set-up we compare the others against, not a variable we keep the same.'],
+ ['Where the tubes are kept (temperature)','Controlled variable','Warm places make microbes grow faster, so all tubes stay together.'],
+ ['Vinegar','IV','Vinegar is one of the types of preservative we change, so it is part of the IV.'],
+ ['Mould growing on the slice','DV','Mould is a sign we observe to decide when spoilage begins, so it is part of the DV.'],
+ ['Cucumber','Too vague','Say what about the cucumber: its type, freshness or slice thickness.'],
+ ['Time of day we observe','Controlled variable','Checking at different times would give some slices extra hours.']];
+const sortEl=$('#sort');
+sortEl.innerHTML=cards.map((c,i)=>`<label id="c${i}"><b>${c[0]}</b><select data-i="${i}" style="margin-top:6px"><option value="">Choose…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select><span class="why">${c[2]}</span></label>`).join('');
+$('#sortCheck').onclick=()=>{let n=0,blank=0;cards.forEach((c,i)=>{const v=$(`select[data-i="${i}"]`).value,l=$('#c'+i);l.classList.remove('r','w');if(!v){blank++;return}if(v===c[1]){n++;l.classList.add('r')}else l.classList.add('w')});
+ if(blank)return fb($('#sortFb'),'mid',`Choose a place for every card first (${blank} left).`);
+ fb($('#sortFb'),n===cards.length?'good':n>=7?'mid':'bad',n===cards.length?`<b>All ${n} correct.</b> You can tell the IV, DV, controlled variables and the control set-up apart.`:`<b>${n} of ${cards.length} correct.</b> Read the reason under each red card, change your answer and check again. Tip: ask “Is this what we <i>change</i>, what we <i>observe</i>, or what we <i>keep the same</i>?”`);
+ if(n===cards.length)done('s1')};
+$('#sortReset').onclick=()=>{$$('#sort select').forEach(s=>s.value='');$$('#sort label').forEach(l=>l.classList.remove('r','w'));$('#sortFb').className='fb'};
+
+/* Amira's sheet */
+const sheet=[['Testable question: Does the type of preservative affect when spoilage begins?',1,'Correct: it names what changes and what is observed.'],
+ ['Independent variable: the cucumber',0,'Fix: the type of preservative. The cucumber is what we test on.'],
+ ['Dependent variable: the day spoilage begins',1,'Correct.'],
+ ['Controlled variable: water',0,'Fix: water is the control set-up. Write a controlled variable instead, e.g. the same amount of liquid in each tube.'],
+ ['Controlled variable: the same thickness of cucumber slice',1,'Correct, and written properly: “the same [what] of [thing]”.'],
+ ['Controlled variable: same amount',0,'Fix: same amount of what? → the same amount of preservative liquid (e.g. 10 ml).'],
+ ['Hypothesis: If cucumbers are put in vinegar, then spoilage will begin later than in plain water.',1,'Correct: it has If… then… and links the IV to the DV.']];
+const ans={};
+$('#sheet').innerHTML=sheet.map((s,i)=>`<li><span class="txt">${s[0]}</span><button class="ghost" data-k="${i}" data-v="1" aria-label="Correct">✓</button><button class="ghost" data-k="${i}" data-v="0" aria-label="Incorrect">✗</button><span class="fixnote" id="fx${i}"></span></li>`).join('');
+$('#sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;ans[b.dataset.k]=+b.dataset.v;$$(`#sheet button[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('sel',x===b))};
+$('#sheetCheck').onclick=()=>{let n=0;sheet.forEach((s,i)=>{const ok=ans[i]===s[1];if(ok)n++;$('#fx'+i).innerHTML=(ans[i]===undefined?'Not marked. ':ok?'✓ You spotted it. ':'✗ Look again. ')+s[2]});$('#sheet').classList.add('reveal');
+ fb($('#sheetFb'),n===sheet.length?'good':n>=5?'mid':'bad',`<b>${n} of ${sheet.length} marked correctly.</b> Amira made three mistakes: the IV, “water” as a controlled variable, and a vague controlled variable.`)};
+
+/* CV hunt */
+const cvKeys=[['Cucumber',/(thick|size|fresh|type of cucumber|same cucumber|slice)/i],['Coating',/(amount|volume|ml|liquid|how long|time.*soak|soak)/i],['Container',/(tube|container|stopper|lid|jar)/i],['Conditions',/(place|temperature|room|light|location|where|warm|cold)/i],['Checking',/(time of day|same time|observ|check|every day|daily)/i]];
+$('#cvCheck').onclick=()=>{const t=$('#cvIn').value;if(!t.trim())return fb($('#cvFb'),'mid','Write at least one controlled variable first.');
+ const hit=cvKeys.filter(k=>k[1].test(t)),miss=cvKeys.filter(k=>!k[1].test(t));const vague=t.split('\n').filter(l=>/^\s*(the )?(same )?(cucumber|water|amount|tube)s?\s*$/i.test(l));
+ fb($('#cvFb'),hit.length>=4?'good':hit.length>=2?'mid':'bad',`<b>You covered ${hit.length} of the 5 C’s</b>${hit.length?': '+hit.map(h=>h[0]).join(', '):''}.`+(miss.length?`<br>Still to think about: <b>${miss.map(m=>m[0]).join(', ')}</b>. Ask: “Could this make spoilage begin sooner or later?”`:'')+(vague.length?`<br>Make these more exact: <i>${vague.join(', ')}</i> → “the same ___ of ___”.`:''))};
+
+
+/* notebook notes */
+const qq=[['The slice is pale green and firm.','Qualitative'],['The slice is 27 mm across.','Quantitative'],['There are 3 fuzzy white spots.','Both'],['The liquid has turned cloudy.','Qualitative'],['Spoilage began on Day 2.','Quantitative'],['The edges look wrinkled and dull.','Qualitative']];
+const qqWhy={Qualitative:'It describes in words only.',Quantitative:'It uses a number.',Both:'It counts (number) and describes (fuzzy, white).'};
+$('#qq').innerHTML=qq.map((q,i)=>`<div class="qq"><span>${q[0]}</span>${['Qualitative','Quantitative','Both'].map(o=>`<button class="ghost" data-q="${i}" data-a="${o}">${o}</button>`).join('')}<span class="fbq" id="qf${i}" style="flex-basis:100%;font-size:15px;color:var(--soft)"></span></div>`).join('');
+$('#qq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=qq[+b.dataset.q],ok=b.dataset.a===q[1];$$(`#qq button[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.remove('r','w'));b.classList.add(ok?'r':'w');$('#qf'+b.dataset.q).textContent=(ok?'✓ ':'Not quite: it is '+q[1].toLowerCase()+'. ')+qqWhy[q[1]]};
+const nbItems=['I copied the title and date','I wrote what qualitative and quantitative mean, with an example of each','I wrote the 4-step routine','I wrote the signs that spoilage has begun and why size alone is not proof','I recorded one practice observation using word-bank words','I drew and labelled a sketch'];
+const nbSaved=store.get('nb')||[];
+$('#nbList').innerHTML=nbItems.map((t,i)=>`<label><input type="checkbox" data-nb="${i}" ${nbSaved[i]?'checked':''}> ${t}</label>`).join('');
+const nbPaint=()=>{const v=$$('[data-nb]').map(c=>c.checked);store.set('nb',v);const n=v.filter(Boolean).length;fb($('#nbFb'),n===6?'good':'mid',n===6?'<b>Notebook notes complete.</b> Show your teacher, then try the observation bench.':`${n} of 6 done. Keep going in your notebook.`)};
+$('#nbList').onchange=nbPaint;if(nbSaved.some(Boolean))nbPaint();
+
+/* ---------- Station 2: observation bench ---------- */
+const P={Water:{S:2,lead:'t',size:[0,0,0,0,1,1,1,1],mould:1},Sugar:{S:3,lead:'t',size:[0,0,1,1,1,1,1,1],mould:1},Brine:{S:6,lead:'t',size:[0,1,1,2,2,2,2,2],mould:1},Vinegar:{S:99,lead:'c',size:[0,0,0,1,1,1,1,1],mould:0},Oil:{S:5,lead:'c',size:[0,0,0,0,0,0,0,0],mould:1},'Air-tight':{S:1,lead:'c',size:[0,0,1,1,2,2,2,2],mould:1}};
+const cl=v=>Math.max(0,Math.min(3,v));
+const scores=(p,d)=>{const o=P[p];if(d===0)return{c:0,t:0,s:0,m:0};const k=d-o.S;const lead=k<-1?0:k===-1?1:k===0?2:3,lag=cl(lead-1);
+ let c=o.lead==='c'?lead:lag,t=o.lead==='t'?lead:lag;if(p==='Vinegar'){c=d>=4?1:0;t=0}const m=o.mould?(k>=2?2:k>=1?1:0):0;return{c,t,s:o.size[d],m}};
+const begun=s=>s.c>=2||s.t>=2||s.m>=1;
+const flesh=['#e6f0c2','#dcdc9a','#c8ae6c','#94703f'];
+const rnd=seed=>()=>((seed=(seed*9301+49297)%233280)/233280);
+const slice=(sc,seed)=>{const R=86*(1-.09*sc.s),r=rnd(seed),pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,w=R+(sc.t>=2?Math.sin(a*7+seed)*sc.t*1.8:0)-(sc.s>=1?Math.abs(Math.sin(a*9))*sc.s*1.5:0);pts.push((100+Math.cos(a)*w).toFixed(1)+','+(100+Math.sin(a)*w).toFixed(1))}
+ const seeds=Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<ellipse cx="${100+Math.cos(a)*R*.42}" cy="${100+Math.sin(a)*R*.42}" rx="4" ry="7" transform="rotate(${a*57.3+90} ${100+Math.cos(a)*R*.42} ${100+Math.sin(a)*R*.42})" fill="#f7f4dc" stroke="#b9b98a"/>`}).join('');
+ const mould=Array.from({length:[0,3,9,18][sc.m]},()=>{const a=r()*6.28,d=r()*R*.8,x=100+Math.cos(a)*d,y=100+Math.sin(a)*d,s=4+r()*7;return `<circle cx="${x}" cy="${y}" r="${s}" fill="${r()>.5?'#eef0ea':'#9bb58a'}" stroke="#7d8f70" stroke-dasharray="2 2"/>`}).join('');
+ return `<svg viewBox="0 0 200 200" role="img"><title>Cucumber slice: colour ${sc.c}, texture ${sc.t}, size ${sc.s}, mould ${sc.m}</title><polygon points="${pts.join(' ')}" fill="${sc.c>=2?'#4f5a2a':'#2f6b34'}"/><circle cx="100" cy="100" r="${R-8}" fill="${flesh[sc.c]}"/>${seeds}${sc.t>=2?`<ellipse cx="78" cy="72" rx="${20+sc.t*6}" ry="12" fill="#fff" opacity="${.18*sc.t}"/>`:''}${mould}</svg>`};
+let prep='Water',day=3,rate={},sp=null;
+$('#prepChips').innerHTML=Object.keys(P).map(k=>`<button class="ghost" data-p="${k}">${k}</button>`).join('');
+const els=[['c','Colour'],['t','Texture'],['s','Size'],['m','Mould']];
+$('#rateBox').innerHTML=els.map(e=>`<div class="rate" role="group" aria-label="${e[1]}"><b>${e[1]}</b>${[0,1,2,3].map(v=>`<button data-e="${e[0]}" data-v="${v}">${v}</button>`).join('')}</div>`).join('');
+const drawBench=()=>{$$('#prepChips button').forEach(b=>b.classList.toggle('sel',b.dataset.p===prep));$('#dayLbl').textContent=day;$('#slice0').innerHTML=slice(scores(prep,0),7);$('#sliceN').innerHTML=slice(scores(prep,day),7+day);
+ $('#sliceNote').textContent=`${prep} tube · Day 0 slice measured 30 mm across`;rate={};sp=null;$$('.rate button,[data-sp]').forEach(b=>b.classList.remove('on','sel'));$('#obsFb').className='fb'};
+$('#prepChips').onclick=e=>{const b=e.target.closest('button');if(b){prep=b.dataset.p;drawBench()}};
+$('#day').oninput=e=>{day=+e.target.value;drawBench()};
+$('#rateBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate[b.dataset.e]=+b.dataset.v;$$(`.rate button[data-e="${b.dataset.e}"]`).forEach(x=>x.classList.toggle('on',x===b))};
+$$('[data-sp]').forEach(b=>b.onclick=()=>{sp=+b.dataset.sp;$$('[data-sp]').forEach(x=>x.classList.toggle('sel',x===b))});
+$('#obsCheck').onclick=()=>{const t=scores(prep,day);if(Object.keys(rate).length<4||sp===null)return fb($('#obsFb'),'mid','Score all four elements and choose Yes or No first.');
+ let close=0,exact=0;const lines=els.map(e=>{const d=Math.abs(rate[e[0]]-t[e[0]]);if(!d)exact++;else if(d===1)close++;return `${e[1]}: you said ${rate[e[0]]}, model ${t[e[0]]}${d?d===1?' (close)':' — look again':' ✓'}`});
+ const b=begun(t),first=[...Array(8).keys()].find(d=>begun(scores(prep,d)));const spOk=(sp===1)===b;
+ let note=b?`Spoilage has begun: ${t.m?'mould is present':t.t>=2?'texture shows a clear change':'colour shows a clear change'}. For ${prep}, it first began on <b>Day ${first}</b>.`:`No spoilage yet: colour and texture are below 2 and there is no mould.`;
+ if(!b&&t.s>=1)note+=` The slice is smaller, but that is water leaving the slice, not spoilage on its own.`;
+ fb($('#obsFb'),exact===4&&spOk?'good':spOk&&exact+close===4?'mid':'bad',`${lines.join('<br>')}<br><b>${spOk?'Your decision is right.':'Check your decision.'}</b> ${note}`);
+ if(exact===4&&spOk)done('s2')};
+drawBench();
+
+/* stronger entry pairs */
+const pairs=[["Day 3: brine slice looks weird.","Day 3, brine: colour 0 (still pale green), texture 0 (firm), size 1 (shrunk from 30 mm to 27 mm), mould 0. Spoilage not begun.",1,"The second entry uses scores, describing words and a measurement, and it gives a decision."],
+ ["Day 2, water: texture 2 – surface soft and slimy; colour 1 – dull at the edges; no mould. Spoilage began Day 2.","Day 2, water: it’s rotten and smells disgusting.",0,"The first entry tells us which element changed and how much. “Rotten” is an opinion, and smelling the tubes isn’t safe."],
+ ["Day 6, oil: 2 small fuzzy white spots on top (mould 1); colour 2 – yellow-brown patch. Spoilage began.","Day 6, oil: mould.",0,"The first entry counts the spots, says what they look like, and scores the colour too."]];
+$('#pairs').innerHTML=pairs.map((p,i)=>`<div style="margin-bottom:18px"><p><b>Pair ${i+1}.</b> Tap the stronger entry.</p><div class="pair">${[0,1].map(j=>`<button data-pi="${i}" data-pj="${j}">${p[j]}</button>`).join('')}</div><div class="fb" id="pf${i}"></div></div>`).join('');
+$('#pairs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.pi,p=pairs[i],ok=+b.dataset.pj===p[2];fb($('#pf'+i),ok?'good':'bad',(ok?'<b>Yes.</b> ':'<b>Not quite.</b> ')+p[3])};
+
+$('#upCheck').onclick=()=>{const t=$('#upIn').value.toLowerCase();const crit=[['names the day and preservative',/day\s*4/.test(t)&&/sugar/.test(t)],['describes colour',/colou?r|yellow|brown|green|dull/.test(t)],['describes texture',/texture|soft|firm|slim|mush|crisp|bend/.test(t)],['measures or describes size',/size|mm|cm|shrunk|smaller|wrinkl/.test(t)],['checks for mould',/mou?ld|fuzz|spot/.test(t)],['decides if spoilage has begun',/spoil|begun|began/.test(t)]];
+ const n=crit.filter(c=>c[1]).length;fb($('#upFb'),n>=5?'good':n>=3?'mid':'bad',`<b>${n} of 6 parts of a strong entry.</b><br>${crit.map(c=>(c[1]?'✓ ':'○ ')+c[0]).join('<br>')}`)};
+
+/* ---------- Station 3 ---------- */
+const data=[['Vinegar',['Still fresh','Still fresh','Day 2','Still fresh'],8,'Still fresh'],['Brine',['Day 6','Day 7','Day 6','Day 6'],6,'Day 6'],['Oil',['Day 5','Day 5','Day 6','Day 5'],5,'Day 5'],['Sugar',['Day 3','Day 4','Day 3','Day 3'],3,'Day 3'],['Water (control)',['Day 2','Day 2','Day 3','Day 2'],2,'Day 2'],['Air-tight',['Day 1','Day 1','Day 2','Day 1'],1,'Day 1']];
+$('#data tbody').innerHTML=data.map((r,i)=>`<tr><td><b>${r[0]}</b></td>${r[1].map((v,j)=>`<td class="cell" tabindex="0" data-r="${i}" data-g="${j}">${v}</td>`).join('')}<td style="text-align:right"><b>${r[3]}</b></td></tr>`).join('');
+$('#bars').innerHTML=data.map(r=>`<div class="row"><span>${r[0]}</span><div class="track"><div class="fill" style="width:${r[2]/8*100}%"></div></div><span class="val">${r[2]===8?'after Day 7':'Day '+r[2]}</span></div>`).join('')+'<p style="font-size:14px;color:var(--soft)">Longer bar = spoilage began later = the slice stayed fresh longer.</p>';
+const pick=e=>{const c=e.target.closest('td.cell');if(!c)return;$$('#data td.hit').forEach(x=>x.classList.remove('hit'));c.classList.add('hit');const ok=c.dataset.r==='0'&&c.dataset.g==='2';
+ fb($('#anomFb'),ok?'good':'bad',ok?'<b>Spotted it.</b> Group 3’s vinegar slice spoiled on Day 2, while the other three vinegar slices were still fresh after 7 days. That is an <b>anomaly</b>. Maybe the stopper was loose or the slice was already old. We leave it out of “most groups” and could repeat that test.':'<b>Look again.</b> Small differences of one day (like Day 6 and Day 7 for brine) are normal. Find a result that is <i>very</i> different from the other groups for the same preservative.')};
+$('#data').onclick=pick;$('#data').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+const order=['Vinegar','Brine','Oil','Sugar','Water (control)','Air-tight'];const shuffled=['Oil','Water (control)','Vinegar','Air-tight','Sugar','Brine'];
+$('#rank').innerHTML=order.map((_,i)=>`<label><b>${i+1}.</b><select data-rk="${i}"><option value="">Choose…</option>${shuffled.map(o=>`<option>${o}</option>`).join('')}</select></label>`).join('');
+$('#rankCheck').onclick=()=>{const v=$$('[data-rk]').map(s=>s.value);if(v.some(x=>!x))return fb($('#rankFb'),'mid','Fill all six places first.');if(new Set(v).size<6)return fb($('#rankFb'),'mid','You used one preservative twice. Each one goes in one place.');
+ const n=v.filter((x,i)=>x===order[i]).length;fb($('#rankFb'),n===6?'good':'bad',n===6?'<b>Perfect order.</b> Vinegar kept the slice fresh longest; the air-tight tube with no liquid spoiled first.':`<b>${n} of 6 in the right place.</b> Use the “Most groups” column: the later the day, the higher it goes. “Still fresh” beats every day number.`)};
+const why=[['Vinegar','It is an acid, and most microbes cannot grow in acid.'],['Brine','Salt pulls water out, so microbes have too little water to grow.'],['Oil','It forms a layer that keeps air away from the slice.'],['Sugar','A weak sugar solution can even feed microbes; only very thick sugar (like jam) preserves well.'],['Water (control)','Nothing stops the microbes, so we use it to compare.'],['Air-tight','Closing the tube does not remove microbes already on the cut slice, and the damp air lets them grow.']];
+const whyOpts=why.map(w=>w[1]).sort();
+$('#why').innerHTML=why.map((w,i)=>`<label style="grid-template-columns:8em 1fr"><b>${w[0]}</b><select data-wy="${i}"><option value="">Choose a reason…</option>${whyOpts.map(o=>`<option>${o}</option>`).join('')}</select></label>`).join('');
+$('#whyCheck').onclick=()=>{const n=why.filter((w,i)=>$(`[data-wy="${i}"]`).value===w[1]).length;fb($('#whyFb'),n===6?'good':n>=4?'mid':'bad',`<b>${n} of 6 matched.</b> `+(n===6?'You can explain the pattern with science, not just describe it.':'Key words to look for: acid → vinegar, salt → brine, layer → oil.'))};
+$('#p1').innerHTML='<option value="">choose…</option>'+order.map(o=>`<option>${o}</option>`).join('');
+$('#patCheck').onclick=()=>{const ok=[$('#p1').value==='Vinegar',/^7$/.test($('#p2').value.trim()),/^1$/.test($('#p3').value.trim()),/^2$/.test($('#p4').value.trim())];const n=ok.filter(Boolean).length;
+ fb($('#patFb'),n===4?'good':'bad',n===4?'<b>Strong pattern statement.</b> It compares the extremes, uses numbers and mentions the control.':`<b>${n} of 4 parts correct.</b> Read the “Most groups” column again. Vinegar was still fresh on the last day we checked: Day 7.`);if(n===4)done('s3')};
+const mc=(id,q,options,right,expl)=>{const el=$(id);el.insertAdjacentHTML('beforeend',`<p><b>${q}</b></p>${options.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}<div class="fb"></div>`);
+ el.onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;el.querySelectorAll('button[data-o]').forEach(x=>x.classList.remove('right','wrong'));const ok=+b.dataset.o===right;b.classList.add(ok?'right':'wrong');fb(el.querySelector('.fb'),ok?'good':'bad',expl[+b.dataset.o])}};
+mc('#concl','Which conclusion is strongest?',['Vinegar is the best.','The type of preservative does affect when spoilage begins. Vinegar kept slices fresh the longest (still fresh after 7 days in most groups), followed by brine (Day 6) and oil (Day 5). The air-tight tube spoiled first (Day 1). Acid and salt stop microbes growing.','The cucumbers went mouldy and brown.','Water spoiled on Day 2, sugar on Day 3, oil on Day 5 and brine on Day 6.'],1,
+ ['True, but it doesn’t answer the question or give evidence.','<b>Yes.</b> It answers the question, compares with numbers, and explains why.','This is an observation, not a conclusion: it doesn’t compare the preservatives.','This lists results but never answers the question or explains the pattern.']);
+mc('#hyp','Was it supported?',['Yes: vinegar (still fresh) and brine (Day 6) both began spoiling later than oil, sugar, water and air-tight.','No: oil also kept the slice fresh for a long time.','We can’t tell without more groups.'],0,
+ ['<b>Correct.</b> Use the evidence: both named preservatives beat all the others.','Oil did well (Day 5), but brine (Day 6) and vinegar were still later, so the hypothesis still holds.','Four groups agree on the pattern, which is enough to decide for this investigation.']);
+
+/* ---------- Exit check ---------- */
+const ex=[['O1','In “Does the type of preservative affect when spoilage begins?”, the IV is…',['the cucumber','the type of preservative','mould','the day spoilage begins'],1,'#s1'],
+ ['O1','The dependent variable is…',['vinegar','the test tube','the day spoilage begins','plain water'],2,'#s1'],
+ ['O1','Which controlled variable is written best?',['cucumber','water','the same thickness of cucumber slice','the vinegar'],2,'#s1'],
+ ['O2','Day 3, brine: the slice is smaller but still pale green and firm, with no mould. Has spoilage begun?',['Yes, because it shrank','No: size alone is not spoilage; colour and texture show no clear change and there is no mould','Yes, because brine is salty'],1,'#s2'],
+ ['O2','Which is the strongest observation?',['It looks bad.','Texture 2: soft and slimy; colour 1: dull at edges; mould 0. Spoilage began Day 2.','Day 2: yuck.'],1,'#s2'],
+ ['O3','Which preservative kept slices fresh longest, and what is the evidence?',['Brine, because salt is strong','Vinegar: most groups saw no spoilage by Day 7','Oil: it spoiled on Day 5'],1,'#s3'],
+ ['O3','Group 3’s vinegar spoiled on Day 2; the others were still fresh. What should we do?',['Use it as the vinegar result','Treat it as an anomaly, look for a reason and repeat the test','Change the hypothesis']
+ ,1,'#s3']];
+const names={O1:'Variables',O2:'Recording observations',O3:'Analysing data'};
+$('#exit').innerHTML=ex.map((q,i)=>`<div class="card"><span class="tag">${names[q[0]]}</span><p><b>${i+1}. ${q[1]}</b></p>${q[2].map((o,j)=>`<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="radio" name="x${i}" value="${j}" style="width:22px;height:22px"> ${o}</label>`).join('')}</div>`).join('');
+$('#exitCheck').onclick=()=>{const tally={O1:[0,0],O2:[0,0],O3:[0,0]};let blank=0;ex.forEach((q,i)=>{const v=document.querySelector(`input[name=x${i}]:checked`);tally[q[0]][1]++;if(!v)blank++;else if(+v.value===q[3])tally[q[0]][0]++});
+ const r=$('#exitRes');r.style.display='block';if(blank){r.innerHTML=`<b>Answer all seven first</b> (${blank} left).`;return}
+ r.innerHTML='<h3 style="margin-top:0">Your feedback</h3>'+Object.keys(tally).map(k=>{const[a,b]=tally[k];const link={O1:'#s1',O2:'#s2',O3:'#s3'}[k];return `<div class="meter"><b>${names[k]}</b><div class="track"><div class="fill" style="width:${a/b*100}%;background:${a===b?'var(--ok)':a?'var(--warn)':'var(--red)'}"></div></div><span>${a}/${b}</span></div><p style="margin:0 0 10px">${a===b?'Secure. Try the push task in the teacher notes.':`Go back to <a href="${link}">Station ${k.slice(1)}</a> and redo the “We do” task, then try again.`}</p>`}).join('');
+ done('s4');store.set('exit',tally)};
+$('#resetAll').onclick=()=>{try{['done','exit','nb'].forEach(k=>localStorage.removeItem('bop_'+k))}catch(e){}paintRoute()};
+}
+</script>
+</body>
+</html>
